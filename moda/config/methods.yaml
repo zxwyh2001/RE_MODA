@@ -1,0 +1,72 @@
+# Hyper-parameters for MODA and the 5 baseline augmentations.
+# Values follow the paper appendix (X_suppl.tex).
+# The paper protocol generates 4 augmented copies per method, therefore each
+# method stores a LIST of 4 parameter sets (one per version i = 0..3).
+
+# Number of augmented copies generated per method (paper protocol: 4).
+versions: 4
+
+# ----------------------------------------------------------------------------
+# MODA (Eq.3 - Eq.8). Four versions differ in the rotation/acceleration drift.
+# Negative sigma means the absolute value is used (sign only flips the mean dir).
+#   mu_rot    : [pi/64, -pi/64,  pi/64, -pi/64]
+#   sigma_rot : [pi/32,  pi/32, -pi/32, -pi/32]   -> abs applied at runtime
+#   mu_acc    : [0.5, -0.5, 0.1, -0.1]
+#   sigma_acc : [1, 1, 1, 1]
+# ----------------------------------------------------------------------------
+moda:
+  euler_sequence: "XYZ"
+  mu_rot:    [0.049087, -0.049087,  0.049087, -0.049087]
+  sigma_rot: [0.098175,  0.098175, -0.098175, -0.098175]
+  mu_acc:    [0.5, -0.5, 0.1, -0.1]
+  sigma_acc: [1.0, 1.0, 1.0, 1.0]
+
+# ----------------------------------------------------------------------------
+# 1. Jittering. Gaussian noise N(mu, sigma^2) added to R and a.
+#    mu_rot/acc: [0, 0, 0, 0]   (mean offset on rotation & accel)
+#    sigma_rot : [1, 0.1, 0.5, 0.01]
+#    sigma_acc : [1, 1, 1, 1]
+# ----------------------------------------------------------------------------
+jittering:
+  mu_rot:    [0.0, 0.0, 0.0, 0.0]
+  mu_acc:    [0.5, -0.5, 0.1, -0.1]
+  sigma_rot: [1.0, 0.1, 0.5, 0.01]
+  sigma_acc: [1.0, 1.0, 1.0, 1.0]
+
+# ----------------------------------------------------------------------------
+# 2. Moving average. Smoothing convolution, kernel k_i and window N_i.
+#    kernel : [7, 15, 15, 31]
+#    window : [15, 15, 31, 31]   (number of neighbours averaged)
+# ----------------------------------------------------------------------------
+moving_average:
+  kernel: [7, 15, 15, 31]
+  window: [15, 15, 31, 31]
+
+# ----------------------------------------------------------------------------
+# 3. Random mask. Zero-out ratio r_i of the sequence.
+#    mask_ratio : [0.1, 0.25, 0.5, 0.75]
+# ----------------------------------------------------------------------------
+random_mask:
+  mask_ratio: [0.1, 0.25, 0.5, 0.75]
+
+# ----------------------------------------------------------------------------
+# 4. Flipping. Mirror sign along an axis / reversal.
+#    o_0 = reversal (negate all axes); o_1/o_2/o_3 = random axis orders.
+#    We encode each version as a list of axis signs (+1 keep, -1 flip).
+#      v0: [-1, -1, -1]  (full reversal)
+#      v1: [-1,  1,  1]  (flip x)
+#      v2: [ 1, -1,  1]  (flip y)
+#      v3: [ 1,  1, -1]  (flip z)
+# ----------------------------------------------------------------------------
+flipping:
+  signs: [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1]]
+
+# ----------------------------------------------------------------------------
+# 5. Slicing. Take contiguous sub-segment [begin, end] then pad back to T.
+#    begin : [0,   T/4, T/2, 3T/4]
+#    end   : [T/4, T/2, 3T/4, T]
+#    Stored as fractions of T (resolved at runtime given the sequence length).
+# ----------------------------------------------------------------------------
+slicing:
+  begin_frac: [0.0, 0.25, 0.5, 0.75]
+  end_frac:   [0.25, 0.5, 0.75, 1.0]

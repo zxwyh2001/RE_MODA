@@ -1,0 +1,2 @@
+torch==1.13.1+cpu
+PyYAML>=6.0

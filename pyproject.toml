@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moda-repro"
+version = "0.1.0"
+description = "Reproduction of MODA (Motion-Drift Augmentation, CVPR 2025)"
+readme = "README.md"
+requires-python = ">=3.7"
+dependencies = [
+    "torch>=1.13.1",
+    "PyYAML",
+]
+
+[tool.setuptools.packages.find]
+include = ["moda*"]
